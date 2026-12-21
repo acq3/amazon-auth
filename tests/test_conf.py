@@ -46,6 +46,7 @@ class TestConf(UnitTestCase):
         self.assertEqual(self.test_cookie_jar_path, config.cookie_jar_path)
         self.assertEqual("html.parser", config.bs4_parser)
         self.assertIsNone(config.request_timeout)
+        self.assertTrue(config.pass_checkpoint)
 
         # GIVEN
         config.save()
@@ -68,6 +69,7 @@ max_auth_attempts: 10
 max_auth_retries: 1
 max_cookie_attempts: 10
 output_dir: {output_dir}
+pass_checkpoint: true
 request_timeout: null
 selectors_class: amazonauth.selectors.AuthSelectors
 """
@@ -246,6 +248,14 @@ some_custom_config: {custom_config}
         # THEN
         self.assertEqual(20, config.max_auth_attempts)
         self.assertEqual(["a.b.C"], config.auth_forms_classes)
+
+    def test_environment_variable_turns_off_pass_checkpoint(self):
+        # GIVEN / WHEN
+        with patch.dict(os.environ, {"AMAZON_PASS_CHECKPOINT": "false"}):
+            config = AmazonAuthConfig()
+
+        # THEN
+        self.assertIs(False, config.pass_checkpoint)
 
     def test_environment_variable_without_default_is_used_verbatim(self):
         # GIVEN / WHEN

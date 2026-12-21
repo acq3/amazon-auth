@@ -998,6 +998,49 @@ class TestPlaywrightJSAuthForm(UnitTestCase):
                   "r", encoding="utf-8") as f:
             self.akamai_html = f.read()
 
+    def _checkpoint_page(self):
+        page = MagicMock()
+        page.url = "https://www.amazon.com/checkpoint/continue?token=some-token"
+        page.context.cookies.return_value = []
+        return page
+
+    def test_continue_in_browser_passes_checkpoint(self):
+        # GIVEN
+        form = PlaywrightJSAuthForm(self.test_config)
+        form.amazon_session = self.amazon_session
+        page = self._checkpoint_page()
+
+        def leave_checkpoint(checkpoint_page):
+            checkpoint_page.url = "https://www.amazon.com/your-orders/orders"
+
+        # WHEN
+        with patch.object(form, "_pass_checkpoint_in_browser", side_effect=leave_checkpoint) as pass_checkpoint:
+            result = form._continue_in_browser(page, None)
+
+        # THEN
+        pass_checkpoint.assert_called_once_with(page)
+        self.assertIsNone(result)
+
+    def test_continue_in_browser_stops_at_checkpoint_when_pass_checkpoint_is_off(self):
+        # GIVEN
+        config = AmazonAuthConfig(data={
+            "output_dir": self.test_config.output_dir,
+            "cookie_jar_path": self.test_config.cookie_jar_path,
+            "pass_checkpoint": False,
+        })
+        form = PlaywrightJSAuthForm(config)
+        form.amazon_session = AmazonSession("user", "pass", config=config)
+        page = self._checkpoint_page()
+
+        # WHEN
+        with patch.object(form, "_pass_checkpoint_in_browser") as pass_checkpoint:
+            result = form._continue_in_browser(page, None)
+
+        # THEN the browser is left on the checkpoint, unticked
+        pass_checkpoint.assert_not_called()
+        self.assertIsNone(result)
+        self.assertEqual("https://www.amazon.com/checkpoint/continue?token=some-token", page.url)
+
     @unittest.skipIf(sys.platform == "win32", reason="Windows does not support POSIX file permissions")
     def test_debug_snapshot_is_owner_only(self):
         # GIVEN

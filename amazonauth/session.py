@@ -252,7 +252,8 @@ class AmazonSession:
                                                 binary=binary,
                                                 **kwargs)
 
-        if (self._is_checkpoint(amazon_session_response) and
+        if (self.config.pass_checkpoint and
+                self._is_checkpoint(amazon_session_response) and
                 self._pass_checkpoint(amazon_session_response, persist_cookies=persist_cookies)):
             return self._request(method,
                                  url,

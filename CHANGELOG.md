@@ -6,6 +6,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased](https://github.com/alexdlaird/amazon-auth/compare/1.1.5...HEAD)
 
+### Added
+
+- `pass_checkpoint` config, to turn off passing Amazon's "I am human" checkpoint automatically. With it `False`, the checkpoint page is returned in place of the page asked for, as before 1.1.5, and the browser sign-in stops at it.
+
 ## [1.1.5](https://github.com/alexdlaird/amazon-auth/compare/1.1.4...1.1.5) - 2026-12-20
 
 ### Fixed

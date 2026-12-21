@@ -841,7 +841,8 @@ class PlaywrightJSAuthForm(PlaywrightAuthForm):
                             if self.amazon_session._is_site_cookie(cookie)}
             if all(name in cookie_names for name in constants.COOKIES_SET_WHEN_AUTHENTICATED):
                 break
-            if page.url.startswith(urljoin(constants.BASE_URL, constants.CHECKPOINT_PATH)):
+            if (self.config.pass_checkpoint and
+                    page.url.startswith(urljoin(constants.BASE_URL, constants.CHECKPOINT_PATH))):
                 self._pass_checkpoint_in_browser(page)
                 continue
             if not page.url.startswith(sign_in_pages):

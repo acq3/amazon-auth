@@ -178,7 +178,11 @@ class AmazonAuthConfig:
             "request_timeout": None,
             "connection_pool_size": thread_pool_size * 2,
             # The maximum number of failed attempts to allow before failing CLI authentication
-            "max_auth_retries": 1
+            "max_auth_retries": 1,
+            # Whether Amazon's "I am human" checkpoint is passed automatically: its form submitted and the request
+            # repeated. ``False`` returns the checkpoint page in place of the page asked for, for callers that must
+            # leave the check to the account's owner
+            "pass_checkpoint": True
         }
 
     @staticmethod

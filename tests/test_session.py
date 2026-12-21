@@ -1841,6 +1841,27 @@ class TestCheckpoint(UnitTestCase):
                          [call.request.method for call in responses.calls])
 
     @responses.activate
+    def test_checkpoint_is_returned_when_pass_checkpoint_is_off(self):
+        # GIVEN
+        config = AmazonAuthConfig(
+            data={
+                "output_dir": self.test_config.output_dir,
+                "cookie_jar_path": self.test_config.cookie_jar_path,
+                "pass_checkpoint": False,
+            }
+        )
+        session = AmazonSession("some-username@gmail.com", "some-password", config=config)
+        responses.add(responses.GET, self.url, status=302, headers={"Location": self.checkpoint})
+        responses.add(responses.GET, self.checkpoint, body=self.checkpoint_page, content_type="text/html")
+
+        # WHEN
+        result = session.get(self.url)
+
+        # THEN the checkpoint page comes back, and its form is not submitted
+        self.assertIn("/checkpoint/", result.response.url)
+        self.assertEqual([responses.GET, responses.GET], [call.request.method for call in responses.calls])
+
+    @responses.activate
     def test_checkpoint_without_form_is_returned(self):
         # GIVEN
         responses.add(responses.GET, self.url, status=302, headers={"Location": self.checkpoint})
